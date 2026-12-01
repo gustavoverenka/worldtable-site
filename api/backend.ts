@@ -36,8 +36,15 @@ export default {
       return Response.json({ code: 'PAYLOAD_TOO_LARGE' }, { status: 413, headers: noStore })
 
     try {
-      const app = await (appPromise ??= initialize())
       const url = new URL(request.url)
+      if (url.pathname === '/api/backend') {
+        const path = url.searchParams.get('__wt_path') || ''
+        if (!/^(?:health|auth\/[a-z0-9/_-]+)$/i.test(path))
+          return Response.json({ code: 'NOT_FOUND' }, { status: 404, headers: noStore })
+        url.pathname = `/api/${path}`
+      }
+      url.searchParams.delete('__wt_path')
+      const app = await (appPromise ??= initialize())
       const headers = Object.fromEntries(request.headers)
       delete headers['content-length']
       const result = await app.inject({

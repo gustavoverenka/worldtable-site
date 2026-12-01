@@ -2,7 +2,7 @@ import 'dotenv/config'
 import { randomBytes, randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import handler from '../api/[...route].js'
+import handler from '../api/backend.js'
 import { createDatabase } from '../server/db/index.js'
 import { createMutationLimiter } from '../server/rate-limit.js'
 
@@ -32,7 +32,7 @@ test('a função Vercel confirma contas, preserva cookies e usa o domínio públ
   })
 
   const request = (path: string, body?: object, headers?: Record<string, string>) =>
-    handler.fetch(new Request(`${origin}/api/${path}`, {
+    handler.fetch(new Request(`${origin}/api/backend?__wt_path=${encodeURIComponent(path)}`, {
       method: body ? 'POST' : 'GET',
       headers: { origin, 'Content-Type': 'application/json', 'x-forwarded-for': '192.0.2.55', ...headers },
       body: body ? JSON.stringify(body) : undefined,
@@ -60,7 +60,10 @@ test('a função Vercel confirma contas, preserva cookies e usa o domínio públ
     const link = delivered[1].text.match(/^https:\/\/[^\s]+\/api\/auth\/reset-password\/[^\s]+$/m)?.[0]
     assert(link)
     assert.equal(new URL(link).origin, origin)
-    const redirect = await handler.fetch(new Request(link))
+    const rewritten = new URL(link)
+    rewritten.searchParams.set('__wt_path', rewritten.pathname.slice('/api/'.length))
+    rewritten.pathname = '/api/backend'
+    const redirect = await handler.fetch(new Request(rewritten))
     assert.equal(redirect.status, 302)
     const reset = new URL(redirect.headers.get('Location') || '')
     assert.equal(reset.origin, origin)
