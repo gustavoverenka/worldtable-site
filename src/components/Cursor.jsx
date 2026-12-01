@@ -79,6 +79,10 @@ function CursorInner() {
   const targetRef = useRef(target)
 
   useEffect(() => {
+    let frame = null
+    let pointer = null
+    let showing = false
+
     function place(e) {
       const t = targetRef.current
       if (t.kind === 'snap' && t.el?.isConnected) {
@@ -94,12 +98,21 @@ function CursorInner() {
       }
     }
 
+    function updatePointer() {
+      frame = null
+      px.set(pointer.clientX)
+      py.set(pointer.clientY)
+      place(pointer)
+      if (!showing) {
+        showing = true
+        setVisible(true)
+      }
+    }
+
     function onMove(e) {
       if (e.pointerType && e.pointerType !== 'mouse') return
-      px.set(e.clientX)
-      py.set(e.clientY)
-      place(e)
-      setVisible(true)
+      pointer = e
+      if (frame === null) frame = requestAnimationFrame(updatePointer)
     }
 
     function onOver(e) {
@@ -126,8 +139,16 @@ function CursorInner() {
 
     const onDown = () => setPressed(true)
     const onUp = () => setPressed(false)
-    const onLeave = () => setVisible(false)
-    const onEnter = () => setVisible(true)
+    function onLeave() {
+      if (frame !== null) cancelAnimationFrame(frame)
+      frame = null
+      showing = false
+      setVisible(false)
+    }
+
+    function onEnter(e) {
+      onMove(e)
+    }
 
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerover', onOver, { passive: true })
@@ -136,6 +157,7 @@ function CursorInner() {
     document.documentElement.addEventListener('pointerleave', onLeave)
     document.documentElement.addEventListener('pointerenter', onEnter)
     return () => {
+      if (frame !== null) cancelAnimationFrame(frame)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerover', onOver)
       window.removeEventListener('pointerdown', onDown)

@@ -24,9 +24,8 @@ export function useTilt(max = 7) {
   const rotateY = useSpring(ry, spring.follow)
 
   function onPointerMove(e) {
-    spotlight(e)
-    if (reduce || e.pointerType !== 'mouse') return
-    const r = e.currentTarget.getBoundingClientRect()
+    const r = spotlight(e)
+    if (reduce || e.pointerType !== 'mouse' || !r.width || !r.height) return
     const px = (e.clientX - r.left) / r.width - 0.5
     const py = (e.clientY - r.top) / r.height - 0.5
     ry.set(px * max)
