@@ -11,7 +11,6 @@
 .ambient__light {
   position: absolute;
   border-radius: 50%;
-  will-change: transform;
 }
 
 .ambient__light--a {
@@ -40,7 +39,35 @@
 
 .ambient__cursor {
   position: absolute;
-  inset: 0;
+  top: -520px;
+  left: -520px;
+  width: 1040px;
+  height: 1040px;
+  background: radial-gradient(520px circle, var(--light-cursor), transparent 70%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ambient__light--a { animation: ambient-drift-a 34s ease-in-out infinite alternate; }
+  .ambient__light--b { animation: ambient-drift-b 41s ease-in-out infinite alternate; }
+  .ambient__light--c { animation: ambient-drift-c 47s ease-in-out infinite alternate; }
+}
+
+@keyframes ambient-drift-a {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(18vw, 14vh) scale(1.15); }
+  100% { transform: translate(-6vw, -8vh) scale(0.95); }
+}
+
+@keyframes ambient-drift-b {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-22vw, -10vh) scale(0.9); }
+  100% { transform: translate(6vw, 16vh) scale(1.1); }
+}
+
+@keyframes ambient-drift-c {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(12vw, -18vh); }
+  100% { transform: translate(-14vw, 4vh); }
 }
 
 /* Grade de blocos: um ponto a cada 16px, sumindo nas bordas */
