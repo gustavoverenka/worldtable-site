@@ -1,8 +1,6 @@
-import { dirname, resolve } from 'node:path'
 import Fastify from 'fastify'
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
-import staticFiles from '@fastify/static'
 import { fromNodeHeaders } from 'better-auth/node'
 import { z } from 'zod'
 import type { Auth } from './auth.js'
@@ -23,7 +21,6 @@ const signupBody = z.object({
 }).strict()
 
 type AppOptions = {
-  serveWeb?: boolean
   ready?: () => Promise<unknown>
   allowMutation?: (ip: string, action: string) => Promise<boolean>
 }
@@ -114,27 +111,5 @@ export async function createApp(config: Config, auth: Auth, options: AppOptions 
     },
   })
 
-  if (options.serveWeb) {
-    const root = resolve('dist')
-    await app.register(staticFiles, {
-      root,
-      index: false,
-      cacheControl: false,
-      setHeaders(response, file) {
-        if (dirname(file) === resolve(root, 'assets')) {
-          response.header('Cache-Control', 'public, max-age=31536000, immutable')
-        } else if (file.endsWith('index.html')) {
-          response.header('Cache-Control', 'no-store')
-        }
-      },
-    })
-    app.get('/', async (_req, reply) => reply.sendFile('index.html'))
-    app.setNotFoundHandler((req, reply) => {
-      const path = req.url.split('?')[0]
-      if (req.method !== 'GET' || (path === '/api' || path.startsWith('/api/')) || path.startsWith('/assets/') || path.includes('.'))
-        return reply.code(404).send({ code: 'NOT_FOUND' })
-      return reply.header('Cache-Control', 'no-store').sendFile('index.html', { cacheControl: false })
-    })
-  }
   return app
 }
