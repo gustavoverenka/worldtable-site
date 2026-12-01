@@ -81,10 +81,16 @@ export async function createApp(config: Config, auth: Auth, serveWeb = false) {
 
       reply.code(response.status)
       response.headers.forEach((value, key) => {
-        if (key !== 'set-cookie' && key !== 'cache-control') reply.header(key, value)
+        if (!['set-cookie', 'cache-control', 'content-length'].includes(key)) reply.header(key, value)
       })
       const cookies = response.headers.getSetCookie()
       if (cookies.length) reply.header('set-cookie', cookies)
+      if (response.ok && action === 'get-session') {
+        const data = await response.json() as { user?: { name: string; email: string } } | null
+        return reply.send(data?.user ? { user: { name: data.user.name, email: data.user.email } } : 'null')
+      }
+      if (response.ok && ['sign-up/email', 'sign-in/email'].includes(action))
+        return reply.send({ status: true })
       return reply.send(await response.text())
     },
   })
@@ -106,12 +112,10 @@ export async function createApp(config: Config, auth: Auth, serveWeb = false) {
     app.get('/', async (_req, reply) => reply.sendFile('index.html'))
     app.setNotFoundHandler((req, reply) => {
       const path = req.url.split('?')[0]
-      if (req.method !== 'GET' || path.startsWith('/api/') || path.startsWith('/assets/') || path.includes('.'))
+      if (req.method !== 'GET' || (path === '/api' || path.startsWith('/api/')) || path.startsWith('/assets/') || path.includes('.'))
         return reply.code(404).send({ code: 'NOT_FOUND' })
       return reply.header('Cache-Control', 'no-store').sendFile('index.html', { cacheControl: false })
     })
   }
   return app
 }
-
-

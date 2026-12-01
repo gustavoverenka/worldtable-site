@@ -43,7 +43,7 @@ export function AccountPage() {
           <button className="btn btn--glass" onClick={() => session.refetch()} disabled={session.isFetching}>Tentar novamente</button>
         </div>
       )}
-      {session.data?.user && (
+      {session.isSuccess && session.data?.user && (
         <>
           <dl className="account-details glass glass--sunken">
             <div><dt>Nome</dt><dd>{session.data.user.name}</dd></div>
