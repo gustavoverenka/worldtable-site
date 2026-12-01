@@ -43,7 +43,6 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  will-change: font-variation-settings, transform;
 }
 
 .hero__row {

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { motion, useMotionTemplate, useReducedMotion, useSpring } from 'motion/react'
+import { motion, useReducedMotion, useSpring, useTransform } from 'motion/react'
 
 /**
  * "Worldtable" em Handjet, uma fonte feita de blocos.
@@ -139,7 +139,13 @@ function Letter({ ch, index, reduce, register }) {
   const ref = useRef(null)
   const elsh = useSpring(reduce ? REST.elsh : START.elsh, { stiffness: 140, damping: 18 })
   const wght = useSpring(reduce ? REST.wght : START.wght, { stiffness: 140, damping: 20 })
-  const fvs = useMotionTemplate`"ELSH" ${elsh}, "wght" ${wght}`
+  // Evita redesenhar o glifo por variações menores que um décimo de ELSH
+  // ou uma unidade de peso, inclusive na cauda da mola.
+  const fvs = useTransform(() => {
+    const shape = Math.round(elsh.get() * 10) / 10
+    const weight = Math.round(wght.get())
+    return `"ELSH" ${shape}, "wght" ${weight}`
+  })
 
   useEffect(() => {
     register({ el: ref.current, elsh, wght, strength: 0 })
