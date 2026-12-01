@@ -139,3 +139,13 @@
     font-size: 1.4rem;
   }
 }
+
+.nav__account.active {
+  color: var(--lapis);
+  box-shadow: inset 0 0 0 1px var(--lapis);
+}
+
+@media (max-width: 370px) {
+  .nav__brand { padding-right: 4px; }
+  .logo__word { font-size: 1.2rem; }
+}

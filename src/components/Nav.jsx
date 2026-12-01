@@ -73,6 +73,9 @@ export function Nav({ onOpenSearch }) {
             <span className="nav__search-label">Buscar</span>
             <span className="kbd nav__search-kbd">{isMac ? '⌘K' : 'Ctrl K'}</span>
           </motion.button>
+          <NavLink to="/conta" className="btn btn--glass btn--icon nav__account" aria-label="Minha conta" data-cursor="snap">
+            <Icon name="user" />
+          </NavLink>
           <ThemeToggle />
         </div>
       </motion.nav>

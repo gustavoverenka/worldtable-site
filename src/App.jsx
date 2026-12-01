@@ -13,25 +13,28 @@ const Explore = lazy(() => import('./pages/Explore').then(({ Explore }) => ({ de
 const loadProject = () => import('./pages/Project')
 const ProjectPage = lazy(() => loadProject().then(({ ProjectPage }) => ({ default: ProjectPage })))
 const ProjectSheet = lazy(() => loadProject().then(({ ProjectSheet }) => ({ default: ProjectSheet })))
+const AuthPage = lazy(() => import('./pages/Auth').then(({ AuthPage }) => ({ default: AuthPage })))
+const AccountPage = lazy(() => import('./pages/Account').then(({ AccountPage }) => ({ default: AccountPage })))
+const authPaths = ['/entrar', '/criar-conta', '/verificar-email', '/recuperar-senha', '/redefinir-senha']
 
 function RouteLoading() {
-  return <div id="conteudo" className="container page" role="status">Carregando�</div>
+  return <div id="conteudo" className="container page" role="status">Carregando…</div>
 }
 
 /**
- * Rotas com "localização de fundo":
- * quando um card é clicado, a página atual continua montada embaixo e o
+ * Rotas com "localizaÃ§Ã£o de fundo":
+ * quando um card Ã© clicado, a pÃ¡gina atual continua montada embaixo e o
  * projeto abre por cima como uma folha. Assim o card e a folha existem ao
  * mesmo tempo e o layoutId consegue transformar um no outro.
- * Abrindo o link direto (/projeto/x), o projeto vira uma página normal.
+ * Abrindo o link direto (/projeto/x), o projeto vira uma pÃ¡gina normal.
  */
 export function App() {
   const location = useLocation()
   const background = location.state?.backgroundLocation
   const [searchOpen, setSearchOpen] = useState(false)
 
-  // Só a primeira parte da rota decide a transição de página.
-  // Trocar de /explorar/mod para /explorar/plugin anima a grade, não a página.
+  // SÃ³ a primeira parte da rota decide a transiÃ§Ã£o de pÃ¡gina.
+  // Trocar de /explorar/mod para /explorar/plugin anima a grade, nÃ£o a pÃ¡gina.
   const base = background || location
   const pageKey = base.pathname.split('/')[1] || 'home'
 
@@ -55,7 +58,7 @@ export function App() {
   return (
     <>
       <a href="#conteudo" className="skip-link">
-        Pular para o conteúdo
+        Pular para o conteÃºdo
       </a>
       <Ambient />
       <Nav onOpenSearch={() => setSearchOpen(true)} />
@@ -67,6 +70,10 @@ export function App() {
             <Route path="/explorar/:type" element={<Suspense fallback={<RouteLoading />}><Explore /></Suspense>} />
             <Route path="/busca" element={<Suspense fallback={<RouteLoading />}><Explore /></Suspense>} />
             <Route path="/projeto/:slug" element={<Suspense fallback={<RouteLoading />}><ProjectPage /></Suspense>} />
+            {authPaths.map((path) => (
+              <Route key={path} path={path} element={<Suspense fallback={<RouteLoading />}><AuthPage /></Suspense>} />
+            ))}
+            <Route path="/conta" element={<Suspense fallback={<RouteLoading />}><AccountPage /></Suspense>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AnimatePresence>

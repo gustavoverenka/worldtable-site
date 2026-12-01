@@ -1,0 +1,111 @@
+.account-page {
+  display: grid;
+  place-items: start center;
+  padding-block: clamp(var(--s-4), 6vw, var(--s-16)) var(--s-16);
+}
+
+.account-panel {
+  display: grid;
+  gap: var(--s-4);
+  width: min(100%, 31rem);
+  padding: clamp(var(--s-5), 5vw, var(--s-10));
+  border-radius: var(--r-panel);
+}
+
+.account-mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  aspect-ratio: 1;
+  color: var(--lapis);
+  border-radius: var(--r-control);
+}
+
+.account-panel h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 7vw, 3.5rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.account-panel h1:focus { outline: none; }
+
+.account-intro,
+.account-form small,
+.account-details dt {
+  color: var(--fg-2);
+  font-size: var(--t-14);
+}
+
+.account-form fieldset {
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+.account-form label,
+.account-field {
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--t-14);
+}
+
+.account-form input {
+  width: 100%;
+  min-height: 46px;
+  padding: var(--s-3);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-control);
+  background: var(--glass-sunken);
+  color: var(--fg);
+  font-size: 1rem;
+}
+
+.account-form input:focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
+}
+
+.account-code {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.35em;
+}
+
+.account-submit { justify-content: space-between; }
+
+.account-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--t-14);
+}
+
+.account-panel a {
+  color: var(--fg);
+  text-decoration: underline var(--lapis);
+  text-underline-offset: 0.2em;
+}
+
+.account-feedback {
+  padding: var(--s-3);
+  border-left: 2px solid var(--lapis);
+  background: var(--glass-sunken);
+  font-size: var(--t-14);
+}
+
+.account-details {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-control);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.account-details dd { margin: 0; }

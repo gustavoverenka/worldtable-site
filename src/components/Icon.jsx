@@ -3,6 +3,10 @@
  * Desenhados à mão para manter o mesmo peso visual da Geologica.
  */
 const PATHS = {
+  user: <><circle cx="12" cy="8" r="3.5" /><path d="M5 20v-1a7 7 0 0 1 14 0v1" /></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
+  key: <><circle cx="8" cy="15" r="4" /><path d="m11 12 8-8m-3 3 3 3m-5-1 2 2" /></>,
+
   search: (
     <>
       <circle cx="11" cy="11" r="6.5" />
