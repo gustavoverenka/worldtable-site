@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: worldtable
+      POSTGRES_PASSWORD: worldtable_local
+      POSTGRES_DB: worldtable
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["worldtable-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U worldtable -d worldtable"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:11025:1025", "127.0.0.1:18025:8025"]
+volumes:
+  worldtable-data:

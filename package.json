@@ -6,22 +6,46 @@
   "description": "Plataforma para encontrar mods, modpacks, resource packs, data packs e plugins de Minecraft.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "vite build && tsc -p server/tsconfig.json",
+    "preview": "vite preview",
+    "dev:api": "tsx watch server/index.ts",
+    "start": "node server/dist/index.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.23",
+    "@fastify/helmet": "13.2.0",
+    "@fastify/rate-limit": "11.2.2",
+    "@fastify/static": "10.1.11",
     "@tanstack/react-query": "^5.59.0",
+    "better-auth": "1.7.23",
+    "dotenv": "18.0.10",
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.8",
     "motion": "^12.0.0",
+    "nodemailer": "10.5.0",
+    "pg": "8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-markdown": "^10.0.0",
     "react-router": "^7.0.0",
     "rehype-raw": "^7.0.0",
     "rehype-sanitize": "^6.0.0",
-    "remark-gfm": "^4.0.0"
+    "remark-gfm": "^4.0.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/nodemailer": "8.0.2",
+    "@types/pg": "8.23.1",
     "@vitejs/plugin-react": "^5.0.0",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
     "vite": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
