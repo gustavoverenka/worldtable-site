@@ -6,18 +6,19 @@ Os dados vêm da API pública do [Modrinth](https://docs.modrinth.com/api/).
 
 ## Como rodar
 
-```bash
-npm install
-npm run dev       # http://localhost:5173
-npm run build     # gera a pasta dist/
-npm run preview   # serve o build
-```
+Use Node 24 ou mais recente e Docker Compose. O catálogo consulta o Modrinth sem chave de API.
 
-Requer Node 20 ou mais novo. Não precisa de chave de API.
+1. Rode `npm ci` e `docker compose up -d --wait`.
+2. Copie `.env.example` para `.env`. Gere o valor de `BETTER_AUTH_SECRET` com
+   `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`.
+3. Rode `npm run db:migrate`.
+4. Em dois terminais, rode `npm run dev:api` e `npm run dev`.
+5. Abra [WorldTable](http://127.0.0.1:5173). Os e-mails de confirmação e recuperação chegam
+   à caixa local do [Mailpit](http://127.0.0.1:18025).
 
-> Hospedagem: como o site usa rotas no navegador (`/explorar/mod`, `/projeto/sodium`),
-> configure o servidor para responder `index.html` em qualquer rota
-> (no Vercel/Netlify isso é um "rewrite" para `/index.html`).
+`npm run build` compila o site e a API. `npm run preview` serve apenas o frontend. Com o banco e o Mailpit ativos,
+rode `npm run test:integration` para verificar os fluxos de autenticação.
+Para colocar as contas no ar e entregar e-mails reais, veja [Configuração de contas e e-mail](docs/contas.md).
 
 ## Páginas
 
@@ -27,6 +28,10 @@ Requer Node 20 ou mais novo. Não precisa de chave de API.
 | `/explorar/:tipo`    | Grade com filtros de versão, loader e ordenação. `tipo`: mod, modpack, resourcepack, datapack, plugin |
 | `/busca?q=`          | Busca em todas as categorias                                              |
 | `/projeto/:slug`     | Detalhe. Vindo de um card, abre como folha por cima; pelo link direto, como página |
+| `/entrar`, `/criar-conta` | Login e cadastro |
+| `/verificar-email`   | Confirmação por código de seis dígitos |
+| `/recuperar-senha`, `/redefinir-senha` | Recuperação por link de uso único |
+| `/conta`            | Sessão, dados da conta e saída |
 
 Os filtros moram na URL (`?q=&v=&l=&s=`), então qualquer busca pode ser compartilhada.
 
@@ -54,7 +59,8 @@ src/
     format.js         números, datas e tamanhos em pt-BR
   hooks/              tema, magnetismo, debounce
   components/         cursor, iluminação, nav, cards, mesa de trabalho...
-  pages/              Home, Explore, Project, NotFound
+  pages/              Home, Explore, Project, Auth, Account, NotFound
+server/               Fastify, Better Auth, migrações PostgreSQL e envio SMTP
 ```
 
 ## Decisões de design
