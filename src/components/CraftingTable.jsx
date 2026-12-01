@@ -146,8 +146,6 @@ function TypeCaption({ type }) {
 
 function Slot({ id, index, active, dimmed, onSelect, onCraft }) {
   const type = TYPES[id]
-  // pré-carrega a contagem para o resultado aparecer instantâneo
-  useTypeCount(id)
 
   return (
     <motion.button
