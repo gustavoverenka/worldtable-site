@@ -44,8 +44,8 @@
   ],
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "/api/backend?__wt_path=:path*"
+      "source": "/api/:path(.*)",
+      "destination": "/api/backend?__wt_path=:path"
     },
     {
       "source": "/((?!api(?:/|$)|assets(?:/|$)|.*\\.[^/]+$).*)",
