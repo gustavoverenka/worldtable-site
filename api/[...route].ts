@@ -1,0 +1,63 @@
+import { attachDatabasePool, ipAddress } from '@vercel/functions'
+import { createApp } from '../server/app.js'
+import { createAuth } from '../server/auth.js'
+import { parseConfig } from '../server/config.js'
+import { createDatabase } from '../server/db/index.js'
+import { createMutationLimiter } from '../server/rate-limit.js'
+
+async function initialize() {
+  const env = process.env
+  const hosted = env.VERCEL_ENV !== 'development'
+  const config = parseConfig({
+    ...env,
+    NODE_ENV: hosted ? 'production' : 'development',
+    APP_ORIGIN: env.APP_ORIGIN || (env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`),
+    EMAIL_MODE: env.EMAIL_MODE || (hosted ? 'resend' : 'mailpit'),
+    TRUST_PROXY: 'false',
+  })
+  const { pool, db } = createDatabase(config.DATABASE_URL, 4)
+  if (hosted) attachDatabasePool(pool)
+  return createApp(config, createAuth(db, config), {
+    allowMutation: createMutationLimiter(pool, config.BETTER_AUTH_SECRET),
+    ready: () => pool.query('SELECT 1 FROM "user" LIMIT 0; SELECT 1 FROM auth_rate_limit LIMIT 0'),
+  })
+}
+
+let appPromise: ReturnType<typeof initialize> | undefined
+const noStore = { 'Cache-Control': 'no-store' }
+
+export default {
+  async fetch(request: Request) {
+    if (!['GET', 'POST'].includes(request.method))
+      return Response.json({ code: 'METHOD_NOT_ALLOWED' }, { status: 405, headers: { ...noStore, Allow: 'GET, POST' } })
+
+    const body = request.body ? Buffer.from(await request.arrayBuffer()) : undefined
+    if (body && body.length > 16 * 1024)
+      return Response.json({ code: 'PAYLOAD_TOO_LARGE' }, { status: 413, headers: noStore })
+
+    try {
+      const app = await (appPromise ??= initialize())
+      const url = new URL(request.url)
+      const headers = Object.fromEntries(request.headers)
+      delete headers['content-length']
+      const result = await app.inject({
+        method: request.method as 'GET' | 'POST',
+        url: url.pathname + url.search,
+        remoteAddress: ipAddress(request) || '0.0.0.0',
+        headers,
+        payload: body?.length ? body : undefined,
+      })
+      const outgoing = new Headers(noStore)
+      for (const [name, value] of Object.entries(result.headers)) {
+        if (value === undefined || ['connection', 'keep-alive', 'transfer-encoding'].includes(name)) continue
+        for (const entry of Array.isArray(value) ? value : [value]) outgoing.append(name, String(entry))
+      }
+      outgoing.set('Cache-Control', 'no-store')
+      const hasBody = ![204, 205, 304].includes(result.statusCode)
+      return new Response(hasBody ? result.body : null, { status: result.statusCode, headers: outgoing })
+    } catch {
+      console.error('WorldTable auth function unavailable')
+      return Response.json({ code: 'SERVICE_UNAVAILABLE' }, { status: 503, headers: noStore })
+    }
+  },
+}

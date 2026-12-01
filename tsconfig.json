@@ -1,0 +1,16 @@
+{
+  "extends": "./server/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true
+  },
+  "include": [
+    "api/**/*.ts",
+    "server/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": [
+    "server/dist",
+    "node_modules"
+  ]
+}
