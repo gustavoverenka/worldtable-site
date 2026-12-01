@@ -11,7 +11,8 @@
     "dev:api": "tsx watch server/index.ts",
     "start": "node server/dist/index.js",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "test:integration": "tsx --test server/tests/auth.integration.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.23",
