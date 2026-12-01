@@ -3,7 +3,9 @@
 O site usa Better Auth com PostgreSQL. O Fastify serve o frontend e a API em
 uma única origem. O catálogo e a busca continuam acessíveis sem conta.
 
-## Produção
+Para hospedagem gerenciada, siga [Publicar na Vercel](vercel.md).
+
+## Produção em servidor próprio
 
 Use Node 24, PostgreSQL e um remetente autorizado pelo seu provedor SMTP.
 Defina estas variáveis no ambiente do servidor:

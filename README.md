@@ -18,7 +18,8 @@ Use Node 24 ou mais recente e Docker Compose. O catálogo consulta o Modrinth se
 
 `npm run build` compila o site e a API. `npm run preview` serve apenas o frontend. Com o banco e o Mailpit ativos,
 rode `npm run test:integration` para verificar os fluxos de autenticação.
-Para colocar as contas no ar e entregar e-mails reais, veja [Configuração de contas e e-mail](docs/contas.md).
+Para publicar com cadastro e e-mail reais, siga [Publicar na Vercel](docs/vercel.md).
+Para operar um servidor próprio, veja [Configuração de contas e e-mail](docs/contas.md).
 
 ## Páginas
 
