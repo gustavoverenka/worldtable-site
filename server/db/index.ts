@@ -1,10 +1,11 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import pg from 'pg'
 import * as schema from './schema.js'
-export function createDatabase(connectionString: string) {
+export function createDatabase(connectionString: string, max = 10) {
   const pool = new pg.Pool({
     connectionString,
-    max: 10,
+    max,
+    idleTimeoutMillis: 5000,
     connectionTimeoutMillis: 5000,
     statement_timeout: 10000,
   })

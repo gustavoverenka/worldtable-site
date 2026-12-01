@@ -5,7 +5,7 @@ import { createDatabase } from './db/index.js'
 
 const config = parseConfig(process.env)
 const { db, pool } = createDatabase(config.DATABASE_URL)
-const app = await createApp(config, createAuth(db, config), config.NODE_ENV === 'production')
+const app = await createApp(config, createAuth(db, config), { serveWeb: config.NODE_ENV === 'production' })
 app.addHook('onClose', () => pool.end())
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => { void app.close() })

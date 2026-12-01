@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core'
+import { pgTable, text, timestamp, boolean, index, integer } from 'drizzle-orm/pg-core'
 
 const dates = () => ({
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -57,4 +57,14 @@ export const verification = pgTable(
     ...dates(),
   },
   (t) => [index('verification_identifier_idx').on(t.identifier)],
+)
+
+export const authRateLimit = pgTable(
+  'auth_rate_limit',
+  {
+    key: text('key').primaryKey(),
+    count: integer('count').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [index('auth_rate_limit_expires_idx').on(table.expiresAt)],
 )

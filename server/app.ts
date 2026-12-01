@@ -22,7 +22,13 @@ const signupBody = z.object({
   password: z.string().min(10).max(128),
 }).strict()
 
-export async function createApp(config: Config, auth: Auth, serveWeb = false) {
+type AppOptions = {
+  serveWeb?: boolean
+  ready?: () => Promise<unknown>
+  allowMutation?: (ip: string, action: string) => Promise<boolean>
+}
+
+export async function createApp(config: Config, auth: Auth, options: AppOptions = {}) {
   const origins = trustedOrigins(config)
   const app = Fastify({
     bodyLimit: 16 * 1024,
@@ -34,7 +40,16 @@ export async function createApp(config: Config, auth: Auth, serveWeb = false) {
   await app.register(helmet, { contentSecurityPolicy: false })
   await app.register(rateLimit, { global: false })
 
-  app.get('/api/health', async () => ({ status: 'ok' }))
+  app.get('/api/health', async (req, reply) => {
+    reply.header('Cache-Control', 'no-store')
+    try {
+      await options.ready?.()
+      return { status: 'ok' }
+    } catch {
+      req.log.error('Banco indisponível ou migração pendente')
+      return reply.code(503).send({ status: 'unavailable' })
+    }
+  })
   app.route({
     method: ['GET', 'POST'],
     url: '/api/auth/*',
@@ -62,6 +77,10 @@ export async function createApp(config: Config, auth: Auth, serveWeb = false) {
         // The server owns the destination so reset links always point back to WorldTable.
         body = { ...(body as z.infer<typeof resetBody>), redirectTo: new URL('/redefinir-senha', config.APP_ORIGIN).href }
       }
+      if (!read && options.allowMutation && !await options.allowMutation(req.ip, action)) {
+        return reply.header('Retry-After', '60').code(429).send({ code: 'TOO_MANY_REQUESTS' })
+      }
+
       const headers = fromNodeHeaders(req.headers)
       headers.set('x-worldtable-client-ip', req.ip)
       headers.delete('content-length')
@@ -95,7 +114,7 @@ export async function createApp(config: Config, auth: Auth, serveWeb = false) {
     },
   })
 
-  if (serveWeb) {
+  if (options.serveWeb) {
     const root = resolve('dist')
     await app.register(staticFiles, {
       root,
