@@ -146,6 +146,9 @@
 }
 
 @media (max-width: 370px) {
-  .nav__brand { padding-right: 4px; }
+  .nav,
+  .nav__actions { gap: var(--s-1); }
+  .nav__brand { padding-inline: 2px; }
+  .logo { gap: 6px; }
   .logo__word { font-size: 1.2rem; }
 }
