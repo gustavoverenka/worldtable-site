@@ -15,8 +15,9 @@ const schema = z.object({
     .min(32)
     .refine((v) => !v.startsWith('replace-'), 'Gere um segredo local.'),
   DATABASE_URL: z.url().refine((value) => ['postgres:', 'postgresql:'].includes(new URL(value).protocol)),
-  EMAIL_MODE: z.enum(['mailpit', 'smtp']).default('mailpit'),
-  SMTP_HOST: z.string().min(1),
+  EMAIL_MODE: z.enum(['mailpit', 'smtp', 'resend']).default('mailpit'),
+  RESEND_API_KEY: z.string().trim().optional(),
+  SMTP_HOST: z.string().min(1).default('127.0.0.1'),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
   SMTP_SECURE: z
     .enum(['true', 'false'])
@@ -31,13 +32,18 @@ export function parseConfig(env: NodeJS.ProcessEnv) {
   const config = schema.parse(env)
   if (
     config.NODE_ENV === 'production' &&
-    (!config.APP_ORIGIN.startsWith('https://') || config.EMAIL_MODE !== 'smtp')
+    (!config.APP_ORIGIN.startsWith('https://') || config.EMAIL_MODE === 'mailpit')
   ) {
-    throw new Error('Produção exige HTTPS e EMAIL_MODE=smtp com remetente real.')
+    throw new Error('Produção exige HTTPS e envio por Resend ou SMTP.')
   }
   const address = config.EMAIL_FROM.match(/(?:<)([^<>]+)>$/)?.[1] || config.EMAIL_FROM
   z.email().parse(address)
-  if (config.EMAIL_MODE === 'smtp') {
+  if (config.EMAIL_MODE === 'resend') {
+    if (!config.RESEND_API_KEY?.startsWith('re_') || config.RESEND_API_KEY.length < 10)
+      throw new Error('Configure RESEND_API_KEY para envio pelo Resend.')
+    if (/\.(test|localhost|invalid)$/i.test(address))
+      throw new Error('Configure um remetente autorizado no Resend.')
+  } else if (config.EMAIL_MODE === 'smtp') {
     if (!config.SMTP_USER || !config.SMTP_PASSWORD)
       throw new Error('Configure SMTP_USER e SMTP_PASSWORD para envio real.')
     if (
