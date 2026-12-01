@@ -12,7 +12,8 @@
     "start": "node server/dist/index.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "test:integration": "tsx --test server/tests/auth.integration.ts"
+    "test:integration": "tsx --test server/tests/auth.integration.ts",
+    "test:vercel": "tsx --test tests/vercel.integration.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.23",
