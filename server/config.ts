@@ -28,33 +28,37 @@ const schema = z.object({
   EMAIL_FROM: z.string().min(1),
   EMAIL_REPLY_TO: z.email().optional(),
 })
-export function parseConfig(env: NodeJS.ProcessEnv) {
-  const config = schema.parse(env)
-  if (
-    config.NODE_ENV === 'production' &&
-    (!config.APP_ORIGIN.startsWith('https://') || config.EMAIL_MODE === 'mailpit')
-  ) {
-    throw new Error('Produção exige HTTPS e envio por Resend ou SMTP.')
+export class ConfigurationError extends Error {
+  constructor(public readonly fields: string[]) {
+    super(`Configuração inválida: ${fields.join(', ')}`)
+    this.name = 'ConfigurationError'
   }
+}
+
+export function parseConfig(env: NodeJS.ProcessEnv) {
+  const parsed = schema.safeParse(env)
+  if (!parsed.success)
+    throw new ConfigurationError([...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))])
+  const config = parsed.data
+  if (config.NODE_ENV === 'production' && !config.APP_ORIGIN.startsWith('https://'))
+    throw new ConfigurationError(['APP_ORIGIN'])
+  if (config.NODE_ENV === 'production' && config.EMAIL_MODE === 'mailpit')
+    throw new ConfigurationError(['EMAIL_MODE'])
+
   const address = config.EMAIL_FROM.match(/(?:<)([^<>]+)>$/)?.[1] || config.EMAIL_FROM
-  z.email().parse(address)
+  if (!z.email().safeParse(address).success) throw new ConfigurationError(['EMAIL_FROM'])
   if (config.EMAIL_MODE === 'resend') {
     if (!config.RESEND_API_KEY?.startsWith('re_') || config.RESEND_API_KEY.length < 10)
-      throw new Error('Configure RESEND_API_KEY para envio pelo Resend.')
-    if (/\.(test|localhost|invalid)$/i.test(address))
-      throw new Error('Configure um remetente autorizado no Resend.')
+      throw new ConfigurationError(['RESEND_API_KEY'])
+    if (/\.(test|localhost|invalid)$/i.test(address)) throw new ConfigurationError(['EMAIL_FROM'])
   } else if (config.EMAIL_MODE === 'smtp') {
     if (!config.SMTP_USER || !config.SMTP_PASSWORD)
-      throw new Error('Configure SMTP_USER e SMTP_PASSWORD para envio real.')
-    if (
-      /\.(test|localhost|invalid)$/i.test(address) ||
-      ['localhost', '127.0.0.1', 'mailpit'].includes(config.SMTP_HOST)
-    )
-      throw new Error('Envio real exige servidor e remetente autorizados, sem endereços de teste.')
+      throw new ConfigurationError([!config.SMTP_USER ? 'SMTP_USER' : 'SMTP_PASSWORD'])
+    if (/\.(test|localhost|invalid)$/i.test(address)) throw new ConfigurationError(['EMAIL_FROM'])
+    if (['localhost', '127.0.0.1', 'mailpit'].includes(config.SMTP_HOST))
+      throw new ConfigurationError(['SMTP_HOST'])
   } else if (!['localhost', '127.0.0.1', '::1', 'mailpit'].includes(config.SMTP_HOST)) {
-    throw new Error(
-      'EMAIL_MODE=mailpit aceita apenas o servidor de testes local. Use smtp para entrega externa.',
-    )
+    throw new ConfigurationError(['SMTP_HOST'])
   }
   return config
 }

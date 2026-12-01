@@ -1,7 +1,7 @@
 import { attachDatabasePool, ipAddress } from '@vercel/functions'
 import { createApp } from '../server/app.js'
 import { createAuth } from '../server/auth.js'
-import { parseConfig } from '../server/config.js'
+import { ConfigurationError, parseConfig } from '../server/config.js'
 import { createDatabase } from '../server/db/index.js'
 import { createMutationLimiter } from '../server/rate-limit.js'
 
@@ -62,8 +62,12 @@ export default {
       outgoing.set('Cache-Control', 'no-store')
       const hasBody = ![204, 205, 304].includes(result.statusCode)
       return new Response(hasBody ? result.body : null, { status: result.statusCode, headers: outgoing })
-    } catch {
-      console.error('WorldTable auth function unavailable')
+    } catch (error) {
+      if (error instanceof ConfigurationError) {
+        console.error('WorldTable auth configuration invalid:', error.fields.join(', '))
+      } else {
+        console.error('WorldTable auth function unavailable:', error instanceof Error ? error.name : 'UnknownError')
+      }
       return Response.json({ code: 'SERVICE_UNAVAILABLE' }, { status: 503, headers: noStore })
     }
   },
