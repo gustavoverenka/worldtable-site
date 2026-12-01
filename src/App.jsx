@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { AnimatePresence, LayoutGroup } from 'motion/react'
 import { Ambient } from './components/Ambient'
@@ -7,9 +7,16 @@ import { Nav } from './components/Nav'
 import { Spotlight } from './components/Spotlight'
 import { Footer } from './components/Footer'
 import { Home } from './pages/Home'
-import { Explore } from './pages/Explore'
-import { ProjectPage, ProjectSheet } from './pages/Project'
 import { NotFound } from './pages/NotFound'
+
+const Explore = lazy(() => import('./pages/Explore').then(({ Explore }) => ({ default: Explore })))
+const loadProject = () => import('./pages/Project')
+const ProjectPage = lazy(() => loadProject().then(({ ProjectPage }) => ({ default: ProjectPage })))
+const ProjectSheet = lazy(() => loadProject().then(({ ProjectSheet }) => ({ default: ProjectSheet })))
+
+function RouteLoading() {
+  return <div id="conteudo" className="container page" role="status">Carregando�</div>
+}
 
 /**
  * Rotas com "localização de fundo":
@@ -57,24 +64,26 @@ export function App() {
         <AnimatePresence mode="wait" initial={false} onExitComplete={() => window.scrollTo(0, 0)}>
           <Routes location={base} key={pageKey}>
             <Route path="/" element={<Home />} />
-            <Route path="/explorar/:type" element={<Explore />} />
-            <Route path="/busca" element={<Explore />} />
-            <Route path="/projeto/:slug" element={<ProjectPage />} />
+            <Route path="/explorar/:type" element={<Suspense fallback={<RouteLoading />}><Explore /></Suspense>} />
+            <Route path="/busca" element={<Suspense fallback={<RouteLoading />}><Explore /></Suspense>} />
+            <Route path="/projeto/:slug" element={<Suspense fallback={<RouteLoading />}><ProjectPage /></Suspense>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AnimatePresence>
 
-        <AnimatePresence>
-          {sheetSlug && (
-            <ProjectSheet
-              key="sheet"
-              slug={decodeURIComponent(sheetSlug)}
-              hit={location.state?.hit}
-              layoutKey={location.state?.layoutKey}
-              background={background}
-            />
-          )}
-        </AnimatePresence>
+        <Suspense fallback={null}>
+          <AnimatePresence>
+            {sheetSlug && (
+              <ProjectSheet
+                key="sheet"
+                slug={decodeURIComponent(sheetSlug)}
+                hit={location.state?.hit}
+                layoutKey={location.state?.layoutKey}
+                background={background}
+              />
+            )}
+          </AnimatePresence>
+        </Suspense>
       </LayoutGroup>
 
       <Footer />
