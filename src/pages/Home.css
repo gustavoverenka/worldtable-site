@@ -1,0 +1,97 @@
+/* ---------- Hero ---------- */
+.hero {
+  padding-top: clamp(8px, 3vw, 40px);
+}
+
+.hero-title {
+  position: relative;
+  display: flex;
+  white-space: nowrap;
+  /* Antes do ajuste de tamanho (JS) o título pode passar da tela.
+     clip impede que isso alargue a página no celular. */
+  max-width: 100%;
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+  padding-bottom: 0.04em;
+  font-family: var(--font-display);
+  font-size: var(--t-display);
+  font-weight: 640;
+  line-height: 0.8;
+  letter-spacing: 0.005em;
+  margin-left: -0.04em; /* alinha opticamente o W com a margem */
+  user-select: none;
+  /* gradiente sutil: mais claro em cima, como luz vindo de cima */
+  background: linear-gradient(180deg, var(--fg) 30%, color-mix(in srgb, var(--fg) 55%, var(--lapis)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-title__probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  font-variation-settings: 'ELSH' 0, 'wght' 900;
+}
+
+.hero-title__ch {
+  display: inline-block;
+  /* herda o gradiente de texto do h1 */
+  background: inherit;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  will-change: font-variation-settings, transform;
+}
+
+.hero__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s-10) var(--s-12);
+  margin-top: clamp(24px, 4vw, 48px);
+}
+
+.hero__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  max-width: 560px;
+}
+
+.hero__lede {
+  font-size: clamp(var(--t-18), 1.6vw, var(--t-22));
+  line-height: 1.5;
+  color: var(--fg-2);
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+
+.hero__hint {
+  font-size: var(--t-14);
+  color: var(--fg-3);
+}
+
+.hero__table {
+  justify-self: end;
+}
+
+@media (max-width: 1040px) {
+  .hero__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero__table {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__hint {
+    display: none;
+  }
+  .hero__table {
+    justify-self: stretch;
+  }
+}

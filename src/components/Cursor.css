@@ -1,0 +1,80 @@
+.cursor {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-cursor);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+.cursor[data-visible='true'] {
+  opacity: 1;
+}
+
+.cursor__ring,
+.cursor__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* centraliza no ponto; x/y do motion somam por cima */
+  translate: -50% -50%;
+  will-change: transform;
+}
+
+.cursor__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px; /* um pixel, não um círculo */
+  background: var(--cursor-dot);
+  mix-blend-mode: difference;
+}
+[data-theme='light'] .cursor__dot {
+  mix-blend-mode: normal;
+}
+
+.cursor__ring {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--cursor-ring);
+  background: transparent;
+  transition:
+    background-color 220ms var(--ease-out),
+    border-color 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out);
+}
+
+/* Diamante: vidro tingido de lápis */
+.cursor__ring[data-kind='link'] {
+  border-color: var(--lapis);
+  background: var(--lapis-soft);
+  -webkit-backdrop-filter: blur(4px) saturate(180%);
+  backdrop-filter: blur(4px) saturate(180%);
+  box-shadow: 0 0 24px -4px var(--lapis);
+}
+
+/* Forma do botão: uma lâmina de vidro por cima dele */
+.cursor__ring[data-kind='snap'] {
+  border-color: var(--edge);
+  background: var(--cursor-fill);
+  box-shadow: 0 0 0 1px var(--edge-top) inset;
+}
+
+.cursor__ring[data-kind='card'] {
+  border-color: transparent;
+  background: var(--lapis);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.4) inset,
+    0 12px 40px -8px var(--lapis);
+}
+
+.cursor__ring[data-kind='text'] {
+  border: 0;
+  background: var(--lapis);
+}
+
+.cursor__label {
+  font-size: var(--t-12);
+  font-weight: 600;
+  color: var(--lapis-ink);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}

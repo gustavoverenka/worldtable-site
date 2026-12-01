@@ -1,0 +1,238 @@
+/* =========================================================
+   Sistema de vidro
+   .glass        superfície base
+   .glass--2/3   mais opaco (níveis de elevação)
+   .glass--sunken  recesso (slots, campos)
+   .lit          aresta que acende onde o cursor está (usa --mx/--my)
+   ========================================================= */
+
+.glass {
+  --blur: var(--blur-2);
+  position: relative;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(170%);
+  backdrop-filter: blur(var(--blur)) saturate(170%);
+  box-shadow: var(--shadow);
+}
+
+/* Aresta de 1px: gradiente fixo + reflexo que segue o cursor.
+   Feita com máscara para não ocupar espaço nem afetar o layout. */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background:
+    radial-gradient(
+      180px circle at var(--mx, -400px) var(--my, -400px),
+      var(--edge-hi),
+      transparent 70%
+    ),
+    linear-gradient(160deg, var(--edge-top), var(--edge) 32%, var(--edge) 70%, var(--edge-top));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Brilho interno suave que acompanha o cursor, só em elementos .lit */
+.lit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, -400px) var(--my, -400px),
+    var(--sheen),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lit:hover::after,
+.lit:focus-within::after {
+  opacity: 1;
+}
+
+.glass--1 {
+  --blur: var(--blur-1);
+}
+.glass--2 {
+  --blur: var(--blur-2);
+  background: var(--glass-2);
+}
+.glass--3 {
+  --blur: var(--blur-3);
+  background: var(--glass-3);
+}
+
+.glass--sunken {
+  background: var(--glass-sunken);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1px var(--edge);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.glass--sunken::before {
+  display: none;
+}
+
+/* Textura de ruído bem leve: tira o aspecto "plástico" do vidro */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Em telas pequenas e ponteiros de toque, menos desfoque = mais fps */
+@media (max-width: 720px), (pointer: coarse) {
+  .glass {
+    --blur: var(--blur-1) !important;
+  }
+}
+
+/* Navegadores sem backdrop-filter: vidro mais opaco para manter contraste */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-3);
+  }
+}
+
+/* =========================================================
+   Controles
+   ========================================================= */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  height: 44px;
+  padding: 0 var(--s-5);
+  border-radius: var(--r-pill);
+  font-size: var(--t-14);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 240ms var(--ease-out),
+    color 240ms var(--ease-out),
+    box-shadow 240ms var(--ease-out);
+}
+
+.btn--primary {
+  background: var(--lapis);
+  color: var(--lapis-ink);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.35) inset,
+    0 10px 30px -10px var(--lapis);
+}
+.btn--primary:hover {
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.35) inset,
+    0 14px 40px -10px var(--lapis);
+}
+
+.btn--glass {
+  background: var(--glass-2);
+  -webkit-backdrop-filter: blur(var(--blur-1)) saturate(170%);
+  backdrop-filter: blur(var(--blur-1)) saturate(170%);
+  box-shadow: inset 0 0 0 1px var(--edge), 0 1px 0 0 var(--edge-top) inset;
+}
+.btn--glass:hover {
+  background: var(--glass-3);
+}
+
+.btn--icon {
+  width: 44px;
+  padding: 0;
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-block);
+  font-family: var(--font-text);
+  font-size: var(--t-12);
+  color: var(--fg-3);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+/* Chip de pixel (categoria, loader) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-block);
+  font-size: var(--t-12);
+  color: var(--fg-2);
+  background: var(--glass-sunken);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  white-space: nowrap;
+}
+
+/* Controle segmentado com pílula animada (layoutId) */
+.segmented {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.segmented::-webkit-scrollbar {
+  display: none;
+}
+
+.segmented__item {
+  position: relative;
+  height: 36px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-pill);
+  font-size: var(--t-14);
+  color: var(--fg-2);
+  white-space: nowrap;
+  transition: color 240ms var(--ease-out);
+  z-index: 1;
+}
+.segmented__item:hover {
+  color: var(--fg);
+}
+.segmented__item[data-selected='true'] {
+  color: var(--lapis-ink);
+}
+.segmented::before {
+  z-index: 0;
+}
+.segmented__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lapis);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.35) inset,
+    0 8px 24px -10px var(--lapis);
+  z-index: -1;
+}

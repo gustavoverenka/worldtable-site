@@ -1,0 +1,54 @@
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--bg);
+  transition: background-color 400ms var(--ease-out);
+}
+
+/* Luzes: gradientes radiais (sem filter: blur, que pesa muito) */
+.ambient__light {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.ambient__light--a {
+  width: 70vmax;
+  height: 70vmax;
+  top: -32vmax;
+  left: -14vmax;
+  background: radial-gradient(circle, var(--light-a), transparent 66%);
+}
+
+.ambient__light--b {
+  width: 56vmax;
+  height: 56vmax;
+  top: 18vh;
+  right: -24vmax;
+  background: radial-gradient(circle, var(--light-b), transparent 64%);
+}
+
+.ambient__light--c {
+  width: 64vmax;
+  height: 64vmax;
+  bottom: -40vmax;
+  left: 20vw;
+  background: radial-gradient(circle, var(--light-c), transparent 66%);
+}
+
+.ambient__cursor {
+  position: absolute;
+  inset: 0;
+}
+
+/* Grade de blocos: um ponto a cada 16px, sumindo nas bordas */
+.ambient__grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.4px);
+  background-size: 16px 16px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 20%, transparent 75%);
+}

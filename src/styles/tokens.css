@@ -1,0 +1,155 @@
+/* =========================================================
+   Tokens. Os dois temas usam os MESMOS nomes; só os valores mudam.
+   Nenhum componente usa cor literal: tudo passa por aqui.
+   ========================================================= */
+
+:root {
+  /* Tipografia */
+  --font-display: 'Handjet', ui-monospace, 'SF Mono', monospace;
+  --font-text: 'Geologica', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --t-12: 0.75rem;
+  --t-14: 0.875rem;
+  --t-16: 1rem;
+  --t-18: 1.125rem;
+  --t-22: 1.375rem;
+  --t-28: 1.75rem;
+  --t-40: 2.5rem;
+  --t-56: 3.5rem;
+  --t-display: clamp(5.5rem, 21vw, 17rem);
+
+  /* Espaço (base 4) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-24: 96px;
+
+  --gutter: clamp(16px, 4vw, 56px);
+  --maxw: 1320px;
+
+  /* Raios: hierarquia. Blocos são quadrados, contêineres são macios. */
+  --r-block: 6px;
+  --r-control: 14px;
+  --r-card: 20px;
+  --r-panel: 28px;
+  --r-pill: 999px;
+
+  /* Vidro */
+  --blur-1: 12px;
+  --blur-2: 22px;
+  --blur-3: 36px;
+
+  /* Motion (CSS). Os springs do JS ficam em src/motion/tokens.js */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --z-nav: 50;
+  --z-sheet: 80;
+  --z-spotlight: 90;
+  --z-cursor: 1000;
+}
+
+/* ---------- Tema preto ---------- */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --fg: #f4f6fb;
+  --fg-2: rgba(244, 246, 251, 0.7);
+  --fg-3: rgba(244, 246, 251, 0.54);
+  --fg-4: rgba(244, 246, 251, 0.16);
+
+  --lapis: #4a74ff;
+  --lapis-soft: rgba(74, 116, 255, 0.18);
+  --lapis-ink: #ffffff;
+  --diamond: #7be7ff;
+
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-2: rgba(255, 255, 255, 0.085);
+  --glass-3: rgba(255, 255, 255, 0.12);
+  --glass-sunken: rgba(0, 0, 0, 0.32);
+  /* Menus aninhados dentro de outro vidro: o desfoque não alcança a página
+     (backdrop root), então precisam de fundo quase sólido. */
+  --menu: rgba(16, 20, 32, 0.94);
+  --edge: rgba(255, 255, 255, 0.13);
+  --edge-hi: rgba(255, 255, 255, 0.7);
+  --edge-top: rgba(255, 255, 255, 0.22);
+  --sheen: rgba(255, 255, 255, 0.07);
+  --shadow:
+    0 1px 0 0 var(--edge-top) inset,
+    0 24px 60px -28px rgba(0, 0, 0, 0.9),
+    0 2px 8px -2px rgba(0, 0, 0, 0.6);
+  --shadow-lift:
+    0 1px 0 0 var(--edge-top) inset,
+    0 40px 80px -32px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(74, 116, 255, 0.25),
+    0 20px 60px -30px rgba(74, 116, 255, 0.55);
+
+  /* Luz */
+  --light-a: rgba(46, 86, 255, 0.62);
+  --light-b: rgba(123, 231, 255, 0.3);
+  --light-c: rgba(96, 60, 255, 0.4);
+  --light-cursor: rgba(90, 140, 255, 0.16);
+  --grid-dot: rgba(255, 255, 255, 0.09);
+
+  --cursor-dot: #ffffff;
+  --cursor-ring: rgba(255, 255, 255, 0.55);
+  --cursor-fill: rgba(255, 255, 255, 0.08);
+
+  --scrim: rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Tema branco ---------- */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --fg: #04060c;
+  --fg-2: rgba(4, 6, 12, 0.68);
+  --fg-3: rgba(4, 6, 12, 0.56);
+  --fg-4: rgba(4, 6, 12, 0.12);
+
+  --lapis: #2350ff;
+  --lapis-soft: rgba(35, 80, 255, 0.1);
+  --lapis-ink: #ffffff;
+  --diamond: #22b8e0;
+
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-2: rgba(255, 255, 255, 0.72);
+  --glass-3: rgba(255, 255, 255, 0.86);
+  --glass-sunken: rgba(4, 12, 40, 0.05);
+  --menu: rgba(255, 255, 255, 0.96);
+  --edge: rgba(10, 20, 60, 0.09);
+  --edge-hi: rgba(35, 80, 255, 0.55);
+  --edge-top: rgba(255, 255, 255, 0.95);
+  --sheen: rgba(35, 80, 255, 0.05);
+  --shadow:
+    0 1px 0 0 var(--edge-top) inset,
+    0 24px 50px -30px rgba(20, 40, 120, 0.35),
+    0 2px 6px -2px rgba(20, 40, 120, 0.12);
+  --shadow-lift:
+    0 1px 0 0 var(--edge-top) inset,
+    0 40px 70px -34px rgba(20, 40, 140, 0.45),
+    0 0 0 1px rgba(35, 80, 255, 0.22),
+    0 20px 50px -30px rgba(35, 80, 255, 0.45);
+
+  --light-a: rgba(60, 110, 255, 0.34);
+  --light-b: rgba(80, 210, 255, 0.36);
+  --light-c: rgba(140, 120, 255, 0.24);
+  --light-cursor: rgba(35, 80, 255, 0.1);
+  --grid-dot: rgba(4, 12, 40, 0.08);
+
+  --cursor-dot: #04060c;
+  --cursor-ring: rgba(4, 6, 12, 0.45);
+  --cursor-fill: rgba(35, 80, 255, 0.08);
+
+  --scrim: rgba(230, 236, 250, 0.5);
+}

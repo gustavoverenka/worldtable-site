@@ -1,0 +1,235 @@
+.explore__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-6) var(--s-8);
+  padding-top: var(--s-6);
+}
+
+.explore__head > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.explore__titles {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-4) var(--s-5);
+}
+
+.explore__badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  color: var(--lapis);
+  background: var(--glass-2);
+  box-shadow:
+    var(--shadow),
+    inset 0 0 0 1px var(--edge),
+    inset 0 0 30px -10px var(--lapis);
+}
+
+.explore__title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  font-weight: 640;
+  line-height: 0.82;
+  letter-spacing: 0.005em;
+  overflow-wrap: anywhere;
+}
+
+.explore__sub {
+  grid-column: 1 / -1;
+  font-size: var(--t-14);
+  color: var(--fg-2);
+  max-width: 60ch;
+}
+
+.explore__count {
+  font-size: var(--t-22);
+  color: var(--lapis);
+}
+
+.explore__blurb {
+  margin-top: 2px;
+  color: var(--fg-3);
+}
+
+/* ---------- Barra de filtros ---------- */
+.explore__toolbar-wrap {
+  position: sticky;
+  top: 80px;
+  z-index: 30;
+  margin-top: var(--s-8);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: 8px;
+  border-radius: 22px;
+}
+
+.toolbar > :not(.sr-only) {
+  position: relative;
+  z-index: 2;
+}
+
+.toolbar__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 260px;
+  height: 44px;
+  padding: 0 8px 0 14px;
+  border-radius: var(--r-control);
+  background: var(--glass-sunken);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--fg-3);
+  transition: box-shadow 200ms var(--ease-out);
+}
+.toolbar__search:focus-within {
+  box-shadow:
+    inset 0 0 0 1.5px var(--lapis),
+    0 0 0 4px var(--lapis-soft);
+}
+.toolbar__search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--fg);
+}
+.toolbar__search input::placeholder {
+  color: var(--fg-3);
+}
+.toolbar__search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.toolbar__clear-text {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: var(--fg-2);
+  background: var(--fg-4);
+}
+
+.toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 999 1 auto;
+}
+
+.toolbar__loaders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.loader-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: var(--t-14);
+  color: var(--fg-2);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+.loader-chip:hover {
+  color: var(--fg);
+  background: var(--glass-2);
+}
+.loader-chip[data-on='true'] {
+  color: var(--lapis-ink);
+  background: var(--lapis);
+  box-shadow: 0 6px 20px -8px var(--lapis);
+}
+.loader-chip__check {
+  display: inline-flex;
+  overflow: hidden;
+  margin-right: 4px;
+}
+
+.toolbar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-left: auto;
+}
+
+.toolbar__reset {
+  height: 40px;
+  padding: 0 14px;
+  color: var(--lapis);
+}
+.toolbar__reset:hover {
+  background: var(--lapis-soft);
+}
+
+/* ---------- Resultados ---------- */
+.explore__results {
+  margin-top: var(--s-8);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: var(--s-4);
+}
+
+/* Enquanto os filtros novos carregam, os cards atuais esmaecem.
+   Opacidade no próprio card, não no contêiner (por causa do vidro). */
+.grid .card {
+  transition:
+    box-shadow 320ms var(--ease-out),
+    opacity 240ms var(--ease-out);
+}
+.grid[data-stale='true'] .card {
+  opacity: 0.45;
+}
+
+.explore__more {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--s-10);
+}
+
+.explore__end {
+  padding-top: var(--s-10);
+  text-align: center;
+  font-size: var(--t-14);
+  color: var(--fg-3);
+}
+
+@media (max-width: 720px) {
+  .explore__toolbar-wrap {
+    position: static;
+  }
+  .explore__badge {
+    width: 56px;
+    height: 56px;
+  }
+  .toolbar__end {
+    margin-left: 0;
+  }
+}

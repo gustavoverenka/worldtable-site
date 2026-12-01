@@ -1,0 +1,222 @@
+/* ---------- Card de grade ---------- */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: var(--r-card);
+  transition: box-shadow 320ms var(--ease-out);
+  will-change: transform;
+}
+.card:hover,
+.card:focus-within {
+  box-shadow: var(--shadow-lift);
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.card__titles {
+  min-width: 0;
+}
+
+.card__title {
+  font-size: var(--t-18);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* O link cobre o card inteiro, mas o foco fica visível no card.
+   Nenhum ancestral do link entre ele e o card pode ser "positioned". */
+.card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+}
+.card__link:focus-visible {
+  outline: none;
+}
+.card:has(.card__link:focus-visible),
+.feature:has(.card__link:focus-visible) {
+  outline: 2px solid var(--lapis);
+  outline-offset: 3px;
+}
+.card,
+.feature {
+  overflow: hidden;
+}
+
+.card__author {
+  margin-top: 2px;
+  font-size: var(--t-14);
+  color: var(--fg-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card__desc {
+  font-size: var(--t-14);
+  line-height: 1.5;
+  color: var(--fg-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 3em;
+}
+
+.card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--s-4);
+  margin-top: auto;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--edge);
+  font-size: var(--t-12);
+  color: var(--fg-3);
+}
+.card__stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.card__stats svg {
+  flex: none;
+}
+.card__stats .num {
+  font-size: var(--t-16);
+  color: var(--fg-2);
+}
+.card__updated {
+  margin-left: auto;
+}
+
+/* ---------- Card de destaque (prateleira) ---------- */
+.feature {
+  display: flex;
+  flex-direction: column;
+  width: clamp(280px, 30vw, 360px);
+  flex: none;
+  border-radius: 24px;
+  scroll-snap-align: start;
+  transition: box-shadow 320ms var(--ease-out);
+}
+.feature:hover,
+.feature:focus-within {
+  box-shadow: var(--shadow-lift);
+}
+
+.feature__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  margin: 6px 6px 0;
+  border-radius: 18px;
+  background: var(--glass-sunken);
+}
+.feature__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.feature__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.35), transparent 50%);
+  pointer-events: none;
+}
+
+.feature__placeholder {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--tint) 70%, transparent), transparent 60%),
+    radial-gradient(circle at 80% 70%, var(--lapis-soft), transparent 50%);
+}
+
+.feature__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: 0 var(--s-5) var(--s-5);
+  flex: 1;
+}
+
+.feature__body .project-icon {
+  margin-top: -26px;
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 0 0 4px var(--bg),
+    0 10px 24px -8px rgba(0, 0, 0, 0.5);
+}
+
+.feature__title {
+  margin-top: var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--t-28);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feature__desc {
+  font-size: var(--t-14);
+  color: var(--fg-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 3em;
+}
+
+/* ---------- Esqueleto de carregamento ---------- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  min-height: 240px;
+}
+.skeleton__bar {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--fg-4);
+  opacity: 0.6;
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, var(--sheen) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: wt-shimmer 1.6s var(--ease-in-out) infinite;
+}
+@keyframes wt-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}

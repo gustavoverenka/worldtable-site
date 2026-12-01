@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Worldtable: conteúdo para Minecraft</title>
+    <meta
+      name="description"
+      content="Encontre e baixe mods, modpacks, resource packs, data packs e plugins para Minecraft."
+    />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Base: peso variável. Sempre carrega. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..700&family=Handjet:wght@100..900&display=swap"
+    />
+    <!-- Eixos extras do Handjet (forma e agrupamento dos blocos).
+         Declarado depois, então tem prioridade quando carrega. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Handjet:wght,ELGR,ELSH@100..900,1..2,0..16&display=swap"
+    />
+
+    <!-- Aplica o tema antes da primeira pintura para não piscar. -->
+    <script>
+      (function () {
+        var t
+        try { t = localStorage.getItem('wt-theme') } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        }
+        document.documentElement.dataset.theme = t
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

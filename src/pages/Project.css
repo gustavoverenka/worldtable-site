@@ -1,0 +1,71 @@
+/* ---------- Folha ---------- */
+.sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: flex;
+  justify-content: center;
+  padding: 28px var(--gutter) 0;
+  overflow: hidden;
+}
+
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+  /* passa da borda de baixo da tela: só os cantos de cima ficam visíveis */
+  height: calc(100dvh - 28px + 40px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 32px;
+  outline: none;
+  overflow: hidden;
+}
+
+.sheet__scroll {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(24px, 4vw, 48px);
+  padding-bottom: 136px;
+}
+
+.sheet__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 3;
+}
+
+.sheet__state {
+  padding-top: var(--s-10);
+}
+
+/* ---------- Página direta ---------- */
+.project-page {
+  padding: clamp(24px, 4vw, 48px);
+  border-radius: 32px;
+}
+.project-page > :not(.sr-only) {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 640px) {
+  .sheet-layer {
+    padding: 12px 0 0;
+  }
+  .sheet {
+    height: calc(100dvh - 12px + 40px);
+  }
+}

@@ -1,0 +1,141 @@
+.nav-wrap {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: var(--z-nav);
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+
+.nav {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 1120px;
+  padding-inline: 8px;
+  border-radius: var(--r-pill);
+  transition: background-color 400ms var(--ease-out);
+}
+
+.nav__brand {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px 0 4px;
+  border-radius: var(--r-pill);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo__mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--lapis);
+  background: var(--glass-sunken);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.logo__word {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline: auto;
+}
+
+.nav__link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-14);
+  color: var(--fg-2);
+  transition: color 200ms var(--ease-out);
+}
+.nav__link:hover,
+.nav__link.active {
+  color: var(--fg);
+}
+
+.nav__label {
+  position: relative;
+  z-index: 1;
+}
+
+.nav__hover {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-3);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+/* Bloquinho azul embaixo da categoria ativa */
+.nav__active {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 1px;
+  background: var(--lapis);
+  box-shadow: 0 0 10px var(--lapis);
+}
+
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav__search {
+  gap: 10px;
+  padding: 0 8px 0 16px;
+  color: var(--fg-2);
+}
+.nav__search:hover {
+  color: var(--fg);
+}
+
+@media (max-width: 1040px) {
+  .nav__links {
+    display: none;
+  }
+  .nav__actions {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .nav__search-label,
+  .nav__search-kbd {
+    display: none;
+  }
+  .nav__search {
+    width: 44px;
+    padding: 0;
+  }
+  .logo__word {
+    font-size: 1.4rem;
+  }
+}
