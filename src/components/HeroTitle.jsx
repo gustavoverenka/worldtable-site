@@ -60,20 +60,61 @@ export function HeroTitle({ text = 'Worldtable' }) {
 
   useEffect(() => {
     if (reduce) return
-    function onMove(e) {
-      if (!ready.current) return
-      for (const l of letters.current) {
-        if (!l) continue
-        const r = l.el.getBoundingClientRect()
-        const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2))
-        const t = Math.max(0, 1 - d / RADIUS)
-        const ease = t * t * (3 - 2 * t) // smoothstep
-        l.elsh.set(REST.elsh + (NEAR.elsh - REST.elsh) * ease)
-        l.wght.set(REST.wght + (NEAR.wght - REST.wght) * ease)
+    let frame = null
+    let pointer = null
+    const root = document.documentElement
+
+    function updateStrength(letter, strength) {
+      if (!letter || letter.strength === strength) return
+      letter.strength = strength
+      letter.elsh.set(REST.elsh + (NEAR.elsh - REST.elsh) * strength)
+      letter.wght.set(REST.wght + (NEAR.wght - REST.wght) * strength)
+    }
+
+    function resetLetters() {
+      for (const letter of letters.current) updateStrength(letter, 0)
+    }
+
+    function updateLetters() {
+      frame = null
+      const { clientX: x, clientY: y } = pointer
+      const bounds = h1.current.getBoundingClientRect()
+      if (x < bounds.left - RADIUS || x > bounds.right + RADIUS ||
+          y < bounds.top - RADIUS || y > bounds.bottom + RADIUS) {
+        resetLetters()
+        return
+      }
+
+      for (const letter of letters.current) {
+        if (!letter) continue
+        const rect = letter.el.getBoundingClientRect()
+        const distance = Math.hypot(x - (rect.left + rect.width / 2), y - (rect.top + rect.height / 2))
+        const t = Math.max(0, 1 - distance / RADIUS)
+        updateStrength(letter, t * t * (3 - 2 * t))
       }
     }
+
+    function onMove(event) {
+      if (!ready.current || event.pointerType === 'touch') return
+      pointer = event
+      if (frame === null) frame = requestAnimationFrame(updateLetters)
+    }
+
+    function onLeave() {
+      if (frame !== null) cancelAnimationFrame(frame)
+      frame = null
+      resetLetters()
+    }
+
     window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
+    root.addEventListener('pointerleave', onLeave)
+    window.addEventListener('blur', onLeave)
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame)
+      window.removeEventListener('pointermove', onMove)
+      root.removeEventListener('pointerleave', onLeave)
+      window.removeEventListener('blur', onLeave)
+    }
   }, [reduce])
 
   return (
@@ -101,7 +142,7 @@ function Letter({ ch, index, reduce, register }) {
   const fvs = useMotionTemplate`"ELSH" ${elsh}, "wght" ${wght}`
 
   useEffect(() => {
-    register({ el: ref.current, elsh, wght })
+    register({ el: ref.current, elsh, wght, strength: 0 })
     if (reduce) return
     const id = setTimeout(() => {
       elsh.set(REST.elsh)
