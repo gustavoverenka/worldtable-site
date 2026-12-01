@@ -66,7 +66,10 @@ export default {
       if (error instanceof ConfigurationError) {
         console.error('WorldTable auth configuration invalid:', error.fields.join(', '))
       } else {
-        console.error('WorldTable auth function unavailable:', error instanceof Error ? error.name : 'UnknownError')
+        const frames = error instanceof Error
+          ? error.stack?.split('\n').filter((line) => /^\s+at /.test(line)).slice(0, 8).join('\n')
+          : undefined
+        console.error('WorldTable auth function unavailable:', frames || 'UnknownError')
       }
       return Response.json({ code: 'SERVICE_UNAVAILABLE' }, { status: 503, headers: noStore })
     }

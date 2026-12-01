@@ -42,8 +42,9 @@ export async function createApp(config: Config, auth: Auth, options: AppOptions 
     try {
       await options.ready?.()
       return { status: 'ok' }
-    } catch {
-      req.log.error('Banco indisponível ou migração pendente')
+    } catch (error) {
+      const code = (error as { code?: string })?.code
+      req.log.error({ databaseCode: code && /^[A-Z0-9_]+$/.test(code) ? code : 'UNKNOWN' }, 'Banco indisponível ou migração pendente')
       return reply.code(503).send({ status: 'unavailable' })
     }
   })
