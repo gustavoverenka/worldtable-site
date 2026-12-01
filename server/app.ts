@@ -103,6 +103,7 @@ export async function createApp(config: Config, auth: Auth, serveWeb = false) {
         }
       },
     })
+    app.get('/', async (_req, reply) => reply.sendFile('index.html'))
     app.setNotFoundHandler((req, reply) => {
       const path = req.url.split('?')[0]
       if (req.method !== 'GET' || path.startsWith('/api/') || path.startsWith('/assets/') || path.includes('.'))
@@ -112,4 +113,5 @@ export async function createApp(config: Config, auth: Auth, serveWeb = false) {
   }
   return app
 }
+
 
