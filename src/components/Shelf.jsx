@@ -24,10 +24,9 @@ export function Shelf() {
   function updateEdges() {
     const el = track.current
     if (!el) return
-    setEdges({
-      start: el.scrollLeft < 8,
-      end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8,
-    })
+    const start = el.scrollLeft < 8
+    const end = el.scrollLeft + el.clientWidth > el.scrollWidth - 8
+    setEdges((previous) => previous.start === start && previous.end === end ? previous : { start, end })
   }
 
   useEffect(updateEdges, [data])

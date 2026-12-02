@@ -20,11 +20,8 @@
   letter-spacing: 0.005em;
   margin-left: -0.04em; /* alinha opticamente o W com a margem */
   user-select: none;
-  /* gradiente sutil: mais claro em cima, como luz vindo de cima */
-  background: linear-gradient(180deg, var(--fg) 30%, color-mix(in srgb, var(--fg) 55%, var(--lapis)));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--fg);
+  font-variation-settings: 'ELSH' 0, 'wght' 640;
 }
 
 .hero-title__probe {
@@ -33,17 +30,43 @@
   top: 0;
   visibility: hidden;
   pointer-events: none;
-  font-variation-settings: 'ELSH' 0, 'wght' 900;
 }
 
 .hero-title__ch {
-  display: inline-block;
-  /* herda o gradiente de texto do h1 */
-  background: inherit;
-  -webkit-background-clip: text;
+  position: relative;
+  flex: none;
+}
+
+.hero-title__base,
+.hero-title__glow {
+  display: block;
+  background: linear-gradient(180deg, var(--fg) 30%, color-mix(in srgb, var(--fg) 55%, var(--lapis)));
   background-clip: text;
   color: transparent;
 }
+
+.hero-title__glow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-variation-settings: 'ELSH' 9, 'wght' 900;
+  background-image: linear-gradient(180deg, var(--fg) 20%, color-mix(in srgb, var(--fg) 34%, var(--lapis)));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title__ch {
+    animation: hero-letter-in 560ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes hero-letter-in {
+  from { opacity: 0; transform: translateY(0.20em) scaleY(0.72); }
+}
+
 
 .hero__row {
   display: grid;

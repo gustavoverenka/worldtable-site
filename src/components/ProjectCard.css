@@ -1,3 +1,11 @@
+/* Cards repetidos usam vidro translúcido sem recompor o fundo ao rolar. */
+.card.glass,
+.feature.glass {
+  background: var(--glass-2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* ---------- Card de grade ---------- */
 .card {
   display: flex;

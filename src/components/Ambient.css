@@ -37,16 +37,7 @@
   background: radial-gradient(circle, var(--light-c), transparent 66%);
 }
 
-.ambient__cursor {
-  position: absolute;
-  top: -520px;
-  left: -520px;
-  width: 1040px;
-  height: 1040px;
-  background: radial-gradient(520px circle, var(--light-cursor), transparent 70%);
-}
-
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .ambient__light--a { animation: ambient-drift-a 34s ease-in-out infinite alternate; }
   .ambient__light--b { animation: ambient-drift-b 41s ease-in-out infinite alternate; }
   .ambient__light--c { animation: ambient-drift-c 47s ease-in-out infinite alternate; }
