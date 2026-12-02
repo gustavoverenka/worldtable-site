@@ -41,6 +41,7 @@
 .hero-title__glow {
   display: block;
   background: linear-gradient(180deg, var(--fg) 30%, color-mix(in srgb, var(--fg) 55%, var(--lapis)));
+  -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
