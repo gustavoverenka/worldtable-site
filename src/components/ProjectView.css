@@ -257,6 +257,7 @@
 
 .versions__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -325,6 +326,16 @@
   min-width: 0;
 }
 
+.pv__actions .dl-btn {
+  max-width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding-block: var(--s-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .download-control__error {
   max-width: 23ch;
   margin-top: var(--s-2);
@@ -335,6 +346,7 @@
 .dl-btn__icon {
   display: grid;
   place-items: center;
+  flex: none;
   width: 18px;
   height: 18px;
 }
@@ -530,9 +542,29 @@
   .pv .segmented__item {
     padding-inline: clamp(6px, 2vw, 12px);
   }
-  .versions__bar,
-  .version {
+  .versions__bar {
     flex-wrap: wrap;
+  }
+  .version {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-2) var(--s-3);
+  }
+  .version__channel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .version__main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .version__meta {
+    overflow-wrap: anywhere;
+  }
+  .version .download-control {
+    grid-column: 2;
+    grid-row: 1;
+    justify-items: end;
   }
   .version__dl {
     display: none;
