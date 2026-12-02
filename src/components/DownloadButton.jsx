@@ -47,7 +47,7 @@ export function DownloadButton({ version, variant = 'primary', compact = false, 
 
       if (response.status === 401) {
         const returnTo = location.pathname + (compact ? '?aba=versoes' : '')
-        navigate(authLink('/entrar', returnTo))
+        navigate(authLink('/entrar', returnTo), { state: { fromDownload: true } })
         return
       }
 
