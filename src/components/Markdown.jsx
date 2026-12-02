@@ -1,24 +1,11 @@
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import rehypeRaw from 'rehype-raw'
-import rehypeSanitize from 'rehype-sanitize'
+import { lazy, Suspense } from 'react'
 
-/**
- * Descrição do projeto. O Modrinth aceita Markdown com HTML misturado,
- * então o HTML é interpretado (rehype-raw) e depois limpo (rehype-sanitize)
- * para não executar nada perigoso.
- */
-const components = {
-  a: ({ node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
-  img: ({ node, ...props }) => <img {...props} alt={props.alt || ''} loading="lazy" decoding="async" />,
-}
+const MarkdownContent = lazy(() => import('./MarkdownContent'))
 
 export function Markdown({ children }) {
   return (
-    <div className="prose">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw, rehypeSanitize]} components={components}>
-        {children || ''}
-      </ReactMarkdown>
-    </div>
+    <Suspense fallback={<p className="muted" role="status">Carregando descrição…</p>}>
+      <MarkdownContent>{children}</MarkdownContent>
+    </Suspense>
   )
 }
