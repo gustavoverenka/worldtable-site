@@ -39,6 +39,22 @@ export async function authRequest(path, body, { signal } = {}) {
   return data
 }
 
+export function projectReturnPath(value) {
+  if (!value?.startsWith('/projeto/')) return null
+  const local = 'https://worldtable.invalid'
+  try {
+    const url = new URL(value, local)
+    if (url.origin !== local || !/^\/projeto\/[^/]+$/.test(url.pathname)) return null
+    return url.pathname + (url.searchParams.get('aba') === 'versoes' ? '?aba=versoes' : '')
+  } catch {
+    return null
+  }
+}
+
+export function authLink(path, returnTo) {
+  return returnTo ? path + '?' + new URLSearchParams({ voltar: returnTo }) : path
+}
+
 export function pendingEmail(value) {
   try {
     const key = 'wt-pending-email'

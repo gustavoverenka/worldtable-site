@@ -6,6 +6,7 @@ import { z } from 'zod'
 import type { Auth } from './auth.js'
 import type { Config } from './config.js'
 import { withEmailStatus } from './email/mailer.js'
+import { registerModrinthDownloads } from './modrinth.js'
 import { trustedOrigins } from './origins.js'
 
 const mutations = new Set([
@@ -112,5 +113,6 @@ export async function createApp(config: Config, auth: Auth, options: AppOptions 
     },
   })
 
+  registerModrinthDownloads(app, auth, origins)
   return app
 }

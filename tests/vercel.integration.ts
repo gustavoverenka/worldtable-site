@@ -23,7 +23,12 @@ test('a função Vercel confirma contas, preserva cookies e usa o domínio públ
   const email = `vercel-${randomUUID()}@example.test`
   const password = 'Senha no cenário Vercel'
   const delivered: { to: string[]; subject: string; text: string }[] = []
+  const downloadFile = 'https://cdn.modrinth.com/data/abcd1234/versions/version1/example.jar'
+  const downloadRequest = { versionId: 'version1', fileHash: 'a'.repeat(128) }
   context.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
+    if (url === 'https://api.modrinth.com/v2/version/version1') {
+      return Response.json({ files: [{ hashes: { sha512: downloadRequest.fileHash }, url: downloadFile }] })
+    }
     assert.equal(url, 'https://api.resend.com/emails')
     assert.equal(options.method, 'POST')
     assert.equal(new Headers(options.headers).get('Authorization'), 'Bearer re_test_key_local')
@@ -55,6 +60,14 @@ test('a função Vercel confirma contas, preserva cookies e usa o domínio públ
     assert.equal(account.headers.get('Cache-Control'), 'no-store')
     assert.deepEqual(await account.json(), { user: { name: 'Apresentação', email } })
 
+    const denied = await request('downloads', downloadRequest)
+    assert.equal(denied.status, 401)
+    assert.equal(denied.headers.get('Cache-Control'), 'no-store')
+    const download = await request('downloads', downloadRequest, { cookie: session!.split(';')[0] })
+    assert.equal(download.status, 200)
+    assert.equal(download.headers.get('Cache-Control'), 'no-store')
+    assert.deepEqual(await download.json(), { url: downloadFile })
+
     const issue = await request('auth/request-password-reset', { email })
     assert.equal(issue.status, 200)
     const link = delivered[1].text.match(/^https:\/\/[^\s]+\/api\/auth\/reset-password\/[^\s]+$/m)?.[0]
@@ -72,6 +85,8 @@ test('a função Vercel confirma contas, preserva cookies e usa o domínio públ
       newPassword: 'Senha atualizada na apresentação',
       token: reset.searchParams.get('token'),
     })).status, 200)
+
+    assert.equal((await request('downloads', downloadRequest, { cookie: session!.split(';')[0] })).status, 401)
 
     const first = createMutationLimiter(pool, secret)
     const second = createMutationLimiter(pool, secret)

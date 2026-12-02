@@ -319,6 +319,19 @@
   margin-top: var(--s-4);
 }
 
+.download-control {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+
+.download-control__error {
+  max-width: 23ch;
+  margin-top: var(--s-2);
+  font-size: var(--t-12);
+  line-height: 1.4;
+}
+
 .dl-btn__icon {
   display: grid;
   place-items: center;

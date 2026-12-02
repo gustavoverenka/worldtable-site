@@ -39,7 +39,7 @@ export default {
       const url = new URL(request.url)
       if (url.pathname === '/api/backend') {
         const path = url.searchParams.get('__wt_path') || ''
-        if (!/^(?:health|auth\/[a-z0-9/_-]+)$/i.test(path))
+        if (!/^(?:health|downloads|catalog\/(?:[a-z0-9!@$()+,._-]|%[0-9a-f]{2})+\/versions|auth\/[a-z0-9/_-]+)$/i.test(path))
           return Response.json({ code: 'NOT_FOUND' }, { status: 404, headers: noStore })
         url.pathname = `/api/${path}`
       }
@@ -56,10 +56,11 @@ export default {
       })
       const outgoing = new Headers(noStore)
       for (const [name, value] of Object.entries(result.headers)) {
-        if (value === undefined || ['connection', 'keep-alive', 'transfer-encoding'].includes(name)) continue
+        if (value === undefined || ['cache-control', 'connection', 'keep-alive', 'transfer-encoding'].includes(name)) continue
         for (const entry of Array.isArray(value) ? value : [value]) outgoing.append(name, String(entry))
       }
-      outgoing.set('Cache-Control', 'no-store')
+      if (result.statusCode === 200 && url.pathname.startsWith('/api/catalog/') && result.headers['cache-control'])
+        outgoing.set('Cache-Control', String(result.headers['cache-control']))
       const hasBody = ![204, 205, 304].includes(result.statusCode)
       return new Response(hasBody ? result.body : null, { status: result.statusCode, headers: outgoing })
     } catch (error) {

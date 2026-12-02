@@ -34,6 +34,9 @@ Para operar um servidor próprio, veja [Configuração de contas e e-mail](docs/
 | `/recuperar-senha`, `/redefinir-senha` | Recuperação por link de uso único |
 | `/conta`            | Sessão, dados da conta e saída |
 
+A busca e as versões dos projetos podem ser consultadas sem conta. Os botões de download do WorldTable
+exigem uma sessão com e-mail confirmado. O arquivo é entregue pelo CDN público do Modrinth após a validação.
+
 Os filtros moram na URL (`?q=&v=&l=&s=`), então qualquer busca pode ser compartilhada.
 
 ## Atalhos

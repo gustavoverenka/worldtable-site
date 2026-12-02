@@ -20,7 +20,7 @@ export class ApiError extends Error {
 }
 
 async function get(path, params, signal) {
-  const url = new URL(BASE + path)
+  const url = new URL(path.startsWith('/api/') ? path : BASE + path, window.location.origin)
   if (params) {
     for (const [key, value] of Object.entries(params)) {
       if (value === undefined || value === null || value === '') continue
@@ -74,7 +74,7 @@ export function searchProjects({ query, type, version, loader, sort = 'relevance
 
 export const getProject = (slug, signal) => get(`/project/${encodeURIComponent(slug)}`, null, signal)
 
-export const getVersions = (slug, signal) => get(`/project/${encodeURIComponent(slug)}/version`, null, signal)
+export const getVersions = (slug, signal) => get(`/api/catalog/${encodeURIComponent(slug)}/versions`, null, signal)
 
 export const getMembers = (slug, signal) => get(`/project/${encodeURIComponent(slug)}/members`, null, signal)
 

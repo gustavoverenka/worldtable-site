@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { contentTags, labelLoader, loadersIn, typeOfHit } from '../lib/categories'
 import { useMembers, useProjectsByIds, useVersions } from '../lib/queries'
@@ -56,7 +56,8 @@ const content = {
  * @param {object} linkState  estado para links internos (mantém a folha aberta)
  */
 export function ProjectView({ project, loading, layoutKey, linkState, titleId }) {
-  const [tab, setTab] = useState('about')
+  const { search } = useLocation()
+  const [tab, setTab] = useState(() => new URLSearchParams(search).get('aba') === 'versoes' ? 'versions' : 'about')
   const [dir, setDir] = useState(0)
   const versions = useVersions(project.slug)
   const latest = versions.data?.[0]
@@ -98,9 +99,13 @@ export function ProjectView({ project, loading, layoutKey, linkState, titleId })
         <div className="pv__actions">
           {latest ? (
             <DownloadButton version={latest} label={`Baixar ${latest.version_number}`} />
+          ) : versions.isError ? (
+            <button type="button" className="btn btn--glass" onClick={() => versions.refetch()} disabled={versions.isFetching}>
+              Recarregar versões
+            </button>
           ) : (
-            <span className="btn btn--primary pv__btn-wait" aria-busy="true">
-              Buscando versões…
+            <span className="btn btn--primary pv__btn-wait" aria-busy={versions.isPending}>
+              {versions.isPending ? 'Buscando versões…' : 'Sem arquivos'}
             </span>
           )}
           <a className="btn btn--glass" href={modrinthUrl(project)} target="_blank" rel="noopener noreferrer" data-cursor="snap">

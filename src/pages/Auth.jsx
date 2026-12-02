@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Icon } from '../components/Icon'
-import { authRequest, pendingEmail } from '../lib/auth'
+import { authLink, authRequest, pendingEmail, projectReturnPath } from '../lib/auth'
 import { AccountLayout } from './AccountLayout'
 
 const modes = {
@@ -31,6 +31,7 @@ function AuthForm({ mode, location }) {
   const reset = mode === 'redefinir-senha'
   const login = mode === 'entrar'
   const search = new URLSearchParams(location.search)
+  const returnTo = projectReturnPath(search.get('voltar'))
   const token = search.get('token')
   const invalidLink = reset && (!token || search.has('error'))
   const [email, setEmail] = useState(() => location.state?.email || (verify ? pendingEmail() : ''))
@@ -56,7 +57,7 @@ function AuthForm({ mode, location }) {
 
   function openVerification(address, state) {
     pendingEmail(address)
-    navigate('/verificar-email', { replace: signup, state: { email: address, ...state } })
+    navigate(authLink('/verificar-email', returnTo), { replace: signup, state: { email: address, ...state } })
   }
 
   async function run(kind, operation) {
@@ -94,7 +95,7 @@ function AuthForm({ mode, location }) {
         case 'verificar-email':
           await authRequest('email-otp/verify-email', { email: address, otp })
           pendingEmail('')
-          navigate('/entrar', { replace: true, state: { email: address, feedback: { text: 'E-mail confirmado. Agora entre com sua senha.' } } })
+          navigate(authLink('/entrar', returnTo), { replace: true, state: { email: address, feedback: { text: 'E-mail confirmado. Agora entre com sua senha.' } } })
           break
         case 'recuperar-senha':
           await authRequest('request-password-reset', { email: address })
@@ -103,13 +104,13 @@ function AuthForm({ mode, location }) {
         case 'redefinir-senha':
           await authRequest('reset-password', { token, newPassword: password })
           cache.removeQueries({ queryKey: ['session'] })
-          navigate('/entrar', { replace: true, state: { feedback: { text: 'Senha alterada. Entre com a nova senha.' } } })
+          navigate(authLink('/entrar', returnTo), { replace: true, state: { feedback: { text: 'Senha alterada. Entre com a nova senha.' } } })
           break
         default:
           await authRequest('sign-in/email', { email: address, password })
           await cache.cancelQueries({ queryKey: ['session'] })
           cache.removeQueries({ queryKey: ['session'] })
-          navigate('/conta', { replace: true })
+          navigate(returnTo || '/conta', { replace: true })
       }
     })
   }
@@ -127,7 +128,7 @@ function AuthForm({ mode, location }) {
   }
 
   return (
-    <AccountLayout title={title} intro={intro} icon={icon}>
+    <AccountLayout title={title} intro={login && returnTo ? 'Entre para baixar arquivos. Depois, você volta ao projeto.' : intro} icon={icon}>
       {invalidLink ? (
         <p className="account-feedback" role="alert">
           Este link expirou ou é inválido. <Link to="/recuperar-senha">Solicitar outro link</Link>
@@ -173,9 +174,9 @@ function AuthForm({ mode, location }) {
       )}
       <div className="account-links">
         {login ? <>
-          <Link to="/recuperar-senha" state={{ email }}>Esqueci minha senha</Link>
-          <Link to="/criar-conta" state={{ email }}>Criar conta</Link>
-        </> : <Link to="/entrar" state={{ email }}>Voltar para entrar</Link>}
+          <Link to={authLink('/recuperar-senha', returnTo)} state={{ email }}>Esqueci minha senha</Link>
+          <Link to={authLink('/criar-conta', returnTo)} state={{ email }}>Criar conta</Link>
+        </> : <Link to={authLink('/entrar', returnTo)} state={{ email }}>Voltar para entrar</Link>}
         {verify && (
           <button className="btn btn--glass" type="button" onClick={resend} disabled={!!pending || !!resendAt}>
             {pending === 'resend' ? 'Enviando…' : resendAt ? `Reenviar em ${seconds || 30}s` : 'Reenviar código'}

@@ -1,94 +1,103 @@
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { AnimatePresence, motion } from 'motion/react'
+import { authLink } from '../lib/auth'
 import { formatBytes } from '../lib/format'
 import { spring } from '../motion/tokens'
-import { useMagnetic } from '../hooks/useMagnetic'
 import { Icon } from './Icon'
 
-/**
- * Botão de download com micro-interação:
- * a seta cai na bandeja, vira um check, o rótulo confirma e tudo volta.
- * Não finge progresso: o navegador cuida do download real.
- */
+const errors = {
+  403: 'Abra o site pelo endereço oficial e tente novamente.',
+  404: 'Arquivo indisponível. Escolha outra versão.',
+  429: 'Muitos pedidos. Aguarde um minuto e tente novamente.',
+}
+
 export function DownloadButton({ version, variant = 'primary', compact = false, label = 'Baixar' }) {
-  const reduce = useReducedMotion()
-  const magnet = useMagnetic(0.2)
-  const [done, setDone] = useState(false)
-  const file = version?.files?.find((f) => f.primary) || version?.files?.[0]
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [status, setStatus] = useState('')
+  const [error, setError] = useState('')
+  const currentRequest = useRef(null)
+  const file = version?.files?.find((item) => item.primary) || version?.files?.[0]
+
+  useEffect(() => () => currentRequest.current?.abort(), [])
 
   useEffect(() => {
-    if (!done) return
-    const id = setTimeout(() => setDone(false), 2600)
+    if (status !== 'done') return
+    const id = setTimeout(() => setStatus(''), 2600)
     return () => clearTimeout(id)
-  }, [done])
+  }, [status])
 
-  if (!file) {
-    return (
-      <button type="button" className={`btn btn--${variant === 'primary' ? 'primary' : 'glass'}`} disabled>
-        Sem arquivo
-      </button>
-    )
+  async function download() {
+    if (currentRequest.current || !file) return
+    const controller = new AbortController()
+    currentRequest.current = controller
+    setStatus('pending')
+    setError('')
+
+    try {
+      const response = await fetch('/api/downloads', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ versionId: version.id, fileHash: file.hashes.sha512 }),
+      })
+
+      if (response.status === 401) {
+        const returnTo = location.pathname + (compact ? '?aba=versoes' : '')
+        navigate(authLink('/entrar', returnTo))
+        return
+      }
+
+      if (!response.ok) throw new Error(errors[response.status] || 'Não foi possível iniciar o download. Tente novamente.')
+      const { url } = await response.json()
+      if (new URL(url).origin !== 'https://cdn.modrinth.com')
+        throw new Error('O endereço do arquivo está indisponível.')
+
+      window.location.assign(url)
+      setStatus('done')
+    } catch (failure) {
+      if (!controller.signal.aborted) {
+        setError(failure instanceof TypeError ? 'Não foi possível iniciar o download. Tente novamente.' : failure.message)
+        setStatus('')
+      }
+    } finally {
+      currentRequest.current = null
+    }
   }
 
-  const text = done ? 'Download iniciado' : label
+  const done = status === 'done'
+  const pending = status === 'pending'
+  const text = pending ? 'Preparando…' : done ? 'Download iniciado' : label
 
   return (
-    <motion.a
-      {...(variant === 'primary' ? magnet : {})}
-      href={file.url}
-      download={file.filename}
-      className={`btn btn--${variant === 'primary' ? 'primary' : 'glass'} dl-btn`}
-      data-cursor="snap"
-      data-done={done}
-      onClick={() => setDone(true)}
-      aria-label={compact ? `${label} ${file.filename}` : undefined}
-      title={`${file.filename} (${formatBytes(file.size)})`}
-      layout={!compact && !reduce}
-      whileTap={{ scale: 0.95 }}
-      transition={spring.snappy}
-      style={{ borderRadius: 999 }}
-    >
-      <motion.span layout="position" className="dl-btn__icon">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {done ? (
-            <motion.span
-              key="check"
-              initial={{ scale: 0, rotate: -45 }}
-              animate={{ scale: 1, rotate: 0 }}
-              exit={{ scale: 0 }}
-              transition={spring.lively}
-              style={{ display: 'grid' }}
-            >
-              <Icon name="check" strokeWidth={2.4} />
+    <div className="download-control">
+      <motion.button
+        type="button"
+        className={`btn btn--${variant === 'primary' ? 'primary' : 'glass'} dl-btn`}
+        data-cursor="snap"
+        data-done={done}
+        disabled={!file || pending}
+        aria-busy={pending}
+        onClick={download}
+        aria-label={compact && file ? `${label} ${file.filename}` : undefined}
+        title={file ? `${file.filename} (${formatBytes(file.size)})` : undefined}
+        whileTap={{ scale: 0.95 }}
+        transition={spring.snappy}
+      >
+        <span className="dl-btn__icon">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span key={done ? 'check' : 'arrow'} initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} style={{ display: 'grid' }}>
+              <Icon name={done ? 'check' : 'download'} />
             </motion.span>
-          ) : (
-            <motion.span
-              key="arrow"
-              initial={{ y: -14, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 14, opacity: 0, transition: { duration: 0.18 } }}
-              transition={spring.lively}
-              style={{ display: 'grid' }}
-            >
-              <Icon name="download" />
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.span>
-      {!compact && (
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={text}
-            layout="position"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
-            transition={spring.smooth}
-          >
-            {text}
-          </motion.span>
-        </AnimatePresence>
-      )}
-    </motion.a>
+          </AnimatePresence>
+        </span>
+        {(!compact || !file) && <span>{file ? text : 'Sem arquivo'}</span>}
+      </motion.button>
+      {error && <span className="download-control__error" role="alert">{error}</span>}
+    </div>
   )
 }
